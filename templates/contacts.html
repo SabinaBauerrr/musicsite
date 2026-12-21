@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}
+    Контакты — Алина
+{% endblock %}
+{% block page_assets %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/contacts.css') }}">
+    <script defer src="{{ url_for('static', filename='js/contacts.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div class="contact-page">
+        <section class="wrap contact-top">
+            <h1>ЗАПИСЬ НА ЗАНЯТИЯ</h1>
+            <p>Расскажи, какое направление тебя интересует — вокал или фортепиано, и мы уточним детали записи.</p>
+            <h2>Выбери удобный способ связи</h2>
+            <div class="contact-links">
+                <button type="button" class="button" id="copy-phone">Мобильный телефон</button>
+                <a class="button" href="https://t.me/m_markey" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a class="button" href="https://vk.com/m.markey" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
+            </div>
+        </section>
+        <section class="pink" id="application">
+            <div class="wrap">
+                <h2>Оставь заявку</h2>
+                <p>И мы напишем тебе сами</p>
+                {% for category,message in get_flashed_messages(with_categories=true) %}
+                    <p role="status" class="notice">{{message}}</p>
+                {% endfor %}
+                {% if error %}
+                    <p role="alert" class="notice">{{error}}</p>
+                {% endif %}
+                <form method="post" action="{{url_for('contacts')}}#application">
+                    <input type="hidden" name="token" value="{{ session.get('token', '') }}">
+                    {% if selected_plan %}
+                        <input type="hidden" name="subscription_id" value="{{ selected_plan[0] }}" data-direction="{{ selected_plan[2] }}">
+                    {% endif %}
+                    <input aria-label="Имя" name="name" placeholder="Имя" required minlength="2" maxlength="100" value="{{values.get('name','')}}">
+                    <select aria-label="Направление" name="direction_id" required>
+                        <option value="">Какое направление интересно?</option>
+                        {% for id,name in directions %}
+                            <option value="{{id}}" {% if values.get('direction_id')==id|string %}selected{% endif %}>{{name}}</option>
+                        {% endfor %}
+                    </select>
+                    {% set trial = values.get('kind') == 'trial' %}
+                    {% if trial %}
+                        <input type="hidden" name="kind" value="trial">
+                        <p class="trial-label">Пробный урок</p>
+                    {% else %}
+                        <select aria-label="Формат занятий" name="kind" required>
+                            <option value="" disabled {% if not values.get('kind') and not selected_plan %}selected{% endif %}>Формат занятий</option>
+                            <option value="single" {% if values.get('kind')=='single' %}selected{% endif %}>Разовое занятие</option>
+                            <option value="regular" {% if values.get('kind') == 'regular' or selected_plan %}selected{% endif %} {% if selected_plan %}data-hint="{{ selected_plan[1] }}"{% endif %}>Абонемент</option>
+                        </select>
+                    {% endif %}
+                    <input aria-label="Контактные данные" name="contact" placeholder="Телефон или ник в мессенджере" required minlength="5" maxlength="200" value="{{values.get('contact','')}}">
+                    <button class="button submit" type="submit" {% if db_unavailable or not directions %}disabled{% endif %}>Обсудить план обучения</button>
+                </form>
+            </div>
+        </section>
+        <div class="contact-art" aria-hidden="true">
+            {{img('Star 5.png','','star')}}
+            {{img('image 31.png')}}
+            {{img('image 30.png')}}
+            {{img('image 32.png')}}
+        </div>
+    </div>
+    <section class="wrap location-section" aria-labelledby="location-heading">
+        <h2 id="location-heading">Как добраться</h2>
+        <div class="location-info">
+            <div>
+                <p class="location-address">Москва, ул. Донская, д. 39</p>
+                <p><span class="location-metro" aria-hidden="true"></span>Метро «Шаболовская»</p>
+            </div>
+            <div>
+                <p>Выйди из&nbsp;метро «Шаболовская», поверни налево<br>и&nbsp;сверни на&nbsp;улицу Академика Петровского. На&nbsp;ближайшем перекрёстке сверни налево на&nbsp;Донскую улицу, к&nbsp;дому&nbsp;39. До&nbsp;адреса — около&nbsp;300&nbsp;метров по&nbsp;прямой. Для&nbsp;точного пешего маршрута воспользуйся картой ниже.</p>
+                <p>Детали входа в&nbsp;здание уточним при&nbsp;записи.</p>
+            </div>
+        </div>
+        <iframe class="location-map" title="Яндекс Карты — Донская улица, 39" src="https://yandex.ru/map-widget/v1/?ll=37.604511%2C55.717807&amp;z=16&amp;pt=37.604511%2C55.717807%2Cpm2rdm&amp;l=map" loading="lazy" allowfullscreen>
+        </iframe>
+        <div class="location-actions">
+            <a class="button" href="https://yandex.ru/maps/?rtext=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C+%D0%BC%D0%B5%D1%82%D1%80%D0%BE+%D0%A8%D0%B0%D0%B1%D0%BE%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F~%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C+%D0%94%D0%BE%D0%BD%D1%81%D0%BA%D0%B0%D1%8F+%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C+39&amp;rtt=pd" target="_blank" rel="noopener noreferrer">
+                Построить маршрут
+            </a>
+            <a href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C+%D0%94%D0%BE%D0%BD%D1%81%D0%BA%D0%B0%D1%8F+%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C+39" target="_blank" rel="noopener noreferrer">
+                Открыть в Яндекс Картах ↗
+            </a>
+        </div>
+    </section>
+    <section class="wrap goodbye">
+        <h2>До встречи на занятии!</h2>
+    </section>
+{% endblock %}

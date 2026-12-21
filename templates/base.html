@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Алина — вокал и фортепиано{% endblock %}</title>
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+        <script defer src="{{ url_for('static',filename='js/main.js') }}"></script>
+        <link rel="stylesheet" href="{{url_for('static',filename='css/learning.css')}}">
+        <link rel="stylesheet" href="{{url_for('static',filename='css/controls.css')}}">
+        <script defer src="{{url_for('static',filename='js/controls.js')}}"></script>
+        <link rel="stylesheet" href="{{url_for('static',filename='css/mobile-menu.css')}}">
+        <script defer src="{{url_for('static',filename='js/mobile-menu.js')}}"></script>
+        {% block page_assets %}{% endblock %}
+    </head>
+    <body>
+        {% macro img(file,alt='',cls='') %}
+            <img class="{{cls}}" {% if file in ['image 30.png','image 31.png','image 32.png'] %}data-spin-disc="{{file}}"{% endif %} src="{{url_for('static',filename='images/'+file)}}" alt="{{alt}}">
+        {% endmacro %}
+        {% macro booking() %}
+            <a class="button" href="{{url_for('contacts')}}#application">Записаться на занятие</a>
+        {% endmacro %}
+        {% macro nav() %}
+            <nav aria-label="Навигация">
+                <a href="{{url_for('home')}}">Главная</a>
+                <a href="{{url_for('program')}}">Программа</a>
+                <a href="{{url_for('contacts')}}">Контакты</a>
+                <a href="{{url_for('student.dashboard')}}">Кабинет</a>
+            </nav>
+        {% endmacro %}
+        <div class="sticky-header">
+            <header class="wrap header">
+                <a class="brand" href="/">Алина</a>
+                <button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-controls="mobile-menu-panel" aria-expanded="false" hidden>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <path class="mobile-menu-lines" d="M3 6h18M3 12h18M3 18h18"/>
+                        <path class="mobile-menu-cross" d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </button>
+                <div id="mobile-menu-panel" class="mobile-menu-panel">
+                    {{nav()}}
+                    {{booking()}}
+                </div>
+            </header>
+        </div>
+        <main>
+            {% block body %}
+            {% endblock %}
+        </main>
+        <footer class="dark">
+            <div class="wrap footer">
+                <div>
+                    <a class="brand" href="/">Алина</a>
+                    <p>Эстрадно-джазовый вокал и фортепиано</p>
+                </div>
+                <div>
+                    {{nav()}}
+                    <p><a href="https://t.me/m_markey">Telegram</a> · <a href="https://vk.com/m.markey">ВКонтакте</a> · <button type="button" class="footer-phone" data-copy-phone>+7 928 417-05-00</button><span class="copy-toast" role="status"></span></p>
+                </div>
+            </div>
+        </footer>
+        <button class="back-top" type="button" aria-label="Наверх страницы" hidden>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+        </button>
+    </body>
+</html>

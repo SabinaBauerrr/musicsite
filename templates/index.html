@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block body %}
+    <section class="wrap hero">
+        <div>
+            <small>ИНДИВИДУАЛЬНЫЕ ЗАНЯТИЯ</small>
+            <h1>ВОКАЛ<br>И ФОРТЕПИАНО</h1>
+            <p>Музыкальность, уверенность и любовь к музыке<br> в комфортном и творческом формате</p>
+            <div class="actions">
+                <a class="button" href="{{url_for('contacts',kind='trial')}}#application">Пробный урок</a>
+                <a href="/program">Познакомиться с программой ↗</a>
+            </div>
+        </div>
+        <div class="polaroid">
+            {{img('image 17.png','Алина за роялем')}}
+        </div>
+        {{img('Star 5.png','','star hero-star')}}
+    </section>
+    <section class="wrap about">
+        <div class="portrait">
+            {{img('image 23.png','','clip')}}
+            {{img('IMG_5083 1.png','Алина с микрофоном')}}
+        </div>
+        <div>
+            <h2>Музыка, которую хочется играть и петь</h2>
+            <p>Меня зовут Алина. Я преподаю эстрадно-джазовый вокал и фортепиано.</p>
+            <p>На занятиях мы отталкиваемся от твоего уровня, интересов и целей — <br class="desktop-break">будь&nbsp;то первые шаги в музыке или работа над конкретной песней.</p>
+        </div>
+    </section>
+    {% include 'cards.html' %}
+    <section class="dark">
+        <div class="wrap principles">
+            {{img('image 21.png','Игра на фортепиано')}}
+            <div>
+                <h2>Принципы работы</h2>
+                <p>Разбираемся, что мешает звучать свободно, осваиваем технику<br>и сразу применяем её в музыке</p>
+                <ol>
+                    <li>Индивидуальный подход к каждому ученику</li>
+                    <li>Работа с дыханием, тембром и свободой голоса</li>
+                    <li>Практика на любимых песнях и&nbsp;задачах ученика</li>
+                </ol>
+                {{booking()}}
+            </div>
+        </div>
+    </section>
+    <section class="pink experience">
+        <div class="wrap">
+            <h2>Мой опыт в музыке</h2>
+            <div class="stats">
+                {% for n,t in [('15+','лет в вокале'),('30+','учеников'),('10+','конкурсов всероссийского<br>и международного уровня'),('5','композиций собственного сочинения')] %}
+                    <div>
+                        <h3>{{n}}</h3>
+                        {{t|safe}}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="wrap review-section">
+        <h2>Отзывы учеников</h2>
+        <div class="reviews">
+            {% for author,content,path,rating,created in reviews %}
+                <article class="review-card">
+                    <div class="review-head">
+                        <span class="review-avatar" aria-hidden="true">{{author.split()[:2]|map('first')|join|upper}}</span>
+                        <div>
+                            <h3>{{author}}</h3>
+                            {% if created %}
+                                <time datetime="{{created.isoformat()}}">{{created.strftime('%d.%m.%Y')}}</time>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if rating %}
+                        <div class="review-stars" aria-label="Оценка {{rating}} из 5">
+                            {{'★' * rating}}
+                            <span>{{'☆' * (5-rating)}}</span>
+                        </div>
+                    {% endif %}
+                    <p>{{content or ''}}</p>
+                </article>
+            {% endfor %}
+        </div>
+        <a class="button" href="{{url_for('student.dashboard')}}#review">Оставить отзыв</a>
+    </section>
+    <section class="wrap cta">
+        <div>
+            <small>ТВОЯ МУЗЫКА НАЧИНАЕТСЯ ЗДЕСЬ</small>
+            <h2>Начать можно с нуля</h2>
+            <p>Давай подберём направление и формат занятий под твои интересы и задачи</p>
+            {{booking()}}
+        </div>
+        {{img('image 31.png','','disc')}}
+    </section>
+{% endblock %}

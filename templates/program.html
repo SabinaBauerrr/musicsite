@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}
+    Программа — Алина
+{% endblock %}
+{% block body %}
+    <section class="wrap intro">
+        <div>
+            <h1>ПРОГРАММА<br>ЗАНЯТИЙ</h1>
+            <p>Содержание и темп обучения подстраиваются под твой опыт и музыкальные цели</p>
+        </div>
+        {{img('image 32.png','','disc')}}
+        {{img('Star 5.png','','star')}}
+    </section>
+    {% include 'cards.html' %}
+    <section class="pink" id="plans">
+        <div class="wrap">
+            <h2>Форматы занятий</h2>
+            <p>Выбери направление и количество занятий</p>
+            <div class="plan-grid">
+                {% for id,title,direction,did,count,price,days in plans %}
+                    <article class="plan">
+                        <h3><span class="tariff-direction">{{direction if direction != "Оба направления" else "Вокал и фортепиано"}}</span> <span class="tariff-format">{{title.split(" — ")[-1] if " — " in title else title.split()[-1]}}</span></h3>
+                        <strong class="plan-price">{{'{:,.0f}'.format(price).replace(',', ' ')}} ₽</strong>
+                        <p>{{count}} занятий · {{days}} дней</p>
+                        <a class="button" href="{{url_for('contacts',direction_id=did,subscription_id=id)}}#application">Оставить заявку</a>
+                        <a class="button" href="{{url_for('student.dashboard')}}#buy">Купить абонемент</a>
+                    </article>
+                {% endfor %}
+                <article class="plan single-plan">
+                    <h3>Разовое занятие</h3>
+                    <strong class="plan-price">1 500 ₽</strong>
+                    <p>Одно занятие без покупки абонемента</p>
+                    <a class="button" href="{{url_for('contacts',kind='single')}}#application">Записаться</a>
+                </article>
+            </div>
+        </div>
+    </section>
+    <section class="dark" id="lesson">
+        <div class="wrap">
+            <h2>Как проходят занятия</h2>
+            <p>Программа уточняется вместе с преподавателем —<br> без выдуманных универсальных результатов</p>
+            <div class="steps">
+                {% for title,desc in [('Разминка и подготовка','Распевки, дыхательные упражнения для вокалистов или упражнения для разогрева рук и пальцев для пианистов'),('Развитие техники','Работа над музыкальным слухом, ритмом, интонацией и техникой исполнения, освоение новых приёмов и закрепление изученного'),('Работа над произведением','Разбор выбранной песни или музыкальной композиции, отработка сложных фрагментов, работа над выразительностью исполнения'),('Закрепление и обратная связь','Повторение изученного, обсуждение результатов занятия и рекомендации для самостоятельной практики')] %}
+                    <div class="step">
+                        <strong>0{{loop.index}} &nbsp;{{title}}</strong>
+                        <p>{{desc}}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="pink">
+        <div class="wrap">
+            <h2>От занятий к сцене</h2>
+            <p>Ученики регулярно участвуют в&nbsp;музыкальных конкурсах и&nbsp;выступлениях. На&nbsp;занятиях мы можем подготовить конкурсный репертуар, поработать над&nbsp;техникой исполнения, сценической подачей и&nbsp;уверенностью перед&nbsp;публикой.</p>
+            <div class="gallery">
+                {{img('image 11.png','Ученики с дипломами')}}
+                {{img('image 13.png','Ученики в музыкальном классе')}}
+            </div>
+        </div>
+    </section>
+    <section class="wrap cta">
+        <div>
+            <h2>Обсудим программу?</h2>
+            <p>Напиши, какое направление интересно и&nbsp;есть ли&nbsp;музыкальный опыт.<br>Детали можно уточнить перед&nbsp;записью.</p>
+            <a class="button" href="/contacts#application">Задать вопрос</a>
+        </div>
+        {{img('image 30.png','','disc')}}
+    </section>
+{% endblock %}

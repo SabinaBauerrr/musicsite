@@ -1,0 +1,99 @@
+{% macro start(action,upload=false) %}
+    <form class="manage" method="post" action="{{url_for('admin.manage',action=action)}}" {% if upload %}enctype="multipart/form-data"{% endif %}>
+        <input type="hidden" name="csrf" value="{{session.admin_csrf}}">
+{% endmacro %}
+{% macro opts(name,items) %}
+    <select name="{{name}}" required>
+        {% for item in items %}
+            <option value="{{item[0]}}" {% if name=='id' %}data-hint="Запись №{{item[0]}}{% if item|length > 2 %} · {{item[2]|admin_value}}{% endif %}{% if item|length > 3 and section=='lessons' %} · {{item[3]|admin_value}}{% endif %}"{% endif %}>{{item[1]|admin_value}}</option>
+        {% endfor %}
+    </select>
+{% endmacro %}
+{% if section and section!='students' %}
+    <h2>Управление</h2>
+{% endif %}
+{% if section=='lessons' %}
+    {{start('lesson')}}
+    <label>Ученик {{opts('student',students)}}</label>
+    <label>Дата<input type="date" name="date" required></label>
+    <label>Время<input type="time" name="time" required></label>
+    <label>Формат<select name="format"><option value="offline">Очно</option><option value="online">Онлайн</option></select></label>
+    <button>Назначить занятие</button>
+    </form>
+    {{start('lesson_status')}}
+    <label>Занятие {{opts('id',lesson_choices)}}</label>
+    <label>Дата<input type="date" name="date" required></label>
+    <label>Время<input type="time" name="time" required></label>
+    <label>Статус<select name="status"><option value="scheduled">Запланировано</option><option value="completed">Проведено</option><option value="cancelled">Отменено</option></select></label>
+    <button>Обновить занятие</button>
+    </form>
+{% elif section=='materials' %}
+    {{start('upload',true)}}
+    <label>Название<input name="title" maxlength="150" required></label>
+    <label>Категория<select name="category"><option value="notes">Ноты</option><option value="exercise">Упражнения</option><option value="audio">Аудио</option><option value="video">Видео</option></select></label>
+    <label class="file-field">Файл (до 50 МБ)<input type="file" name="file" accept=".pdf,.mp3,.mp4,.jpg,.jpeg,.png,.wav" required></label>
+    <label class="description-field">Описание<textarea name="description"></textarea></label>
+    <fieldset class="lesson-list">
+        <legend>
+            Ученики и занятия
+        </legend>
+        <label class="check"><input type="checkbox" data-select-all>Выбрать всех</label>
+        {% for item in lesson_choices %}
+            <label class="check"><input type="checkbox" name="lesson" value="{{item[0]}}">{{item[1]|admin_value}} · {{item[2]|admin_value}} · {{item[3]|admin_value}}</label>
+        {% endfor %}
+    </fieldset>
+    <button>Загрузить</button>
+    </form>
+{% elif section=='payments' %}
+    {{start('payment')}}
+    <label>Ожидающий платёж {{opts('id',pending)}}</label>
+    <button>Подтвердить оплату</button>
+    </form>
+{% elif section=='applications' %}
+    {{start('application')}}
+    {{opts('id',rows)}}
+    <select name="status">
+        <option value="new">Новая</option>
+        <option value="contacted">Связались</option>
+        <option value="closed">Закрыта</option>
+    </select>
+    <button>Изменить статус</button>
+    </form>
+{% elif section=='reviews' %}
+    {{start('review')}}
+    {{opts('id',rows)}}
+    <select name="published">
+        <option value="yes">Опубликовать</option>
+        <option value="no">Скрыть</option>
+    </select>
+    <button>Сохранить</button>
+    </form>
+{% elif section=='students' %}
+    <div class="sort">
+        <a href="?sort=asc">А–Я</a>
+        <a href="?sort=desc">Я–А</a>
+    </div>
+    {% if edit %}
+        <h2>Редактирование ученика</h2>
+        {{start('student')}}
+        <input type="hidden" name="id" value="{{edit[0]}}">
+        <label>Фамилия<input name="last_name" value="{{edit[5] or ''}}" required maxlength="75"></label>
+        <label>Имя<input name="first_name" value="{{edit[4] or ''}}" required maxlength="75"></label>
+        <label>Телефон<input name="phone" value="{{edit[2] or ''}}" maxlength="30"></label>
+        <label>Электронная почта<input name="email" type="email" value="{{edit[3] or ''}}" required></label>
+        <button>Сохранить</button>
+        <a href="{{url_for('admin.section',section='students')}}">Отмена</a>
+        </form>
+    {% endif %}
+{% elif section=='subscriptions' %}
+    {{start('enroll')}}
+    <label>Ученик {{opts('student',students)}}</label>
+    <label>Абонемент {{opts('plan',catalog)}}</label>
+    <button>Назначить</button>
+    </form>
+    {{start('price')}}
+    {{opts('plan',catalog)}}
+    <input type="number" name="price" min="1" step="0.01" required placeholder="Новая цена">
+    <button>Изменить цену</button>
+    </form>
+{% endif %}

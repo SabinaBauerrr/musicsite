@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}
+    Личный кабинет — Алина
+{% endblock %}
+{% block body %}
+    <section class="wrap learning">
+        <h1>ЛИЧНЫЙ КАБИНЕТ</h1>
+        {% if register %}
+            <h2>Регистрация</h2>
+            <form method="post">
+                <input type="hidden" name="csrf" value="{{session.student_csrf}}">
+                <label>Фамилия<input name="last_name" required maxlength="75" autocomplete="family-name" value="{{request.form.get('last_name','')}}"></label>
+                <label>Имя<input name="first_name" required maxlength="75" autocomplete="given-name" value="{{request.form.get('first_name','')}}"></label>
+                <label>Электронная почта<input type="email" name="email" required maxlength="150" autocomplete="email" value="{{request.form.get('email','')}}"></label>
+                <label>Телефон (необязательно)<input type="tel" name="phone" maxlength="30" autocomplete="tel" value="{{request.form.get('phone','')}}"></label>
+                <label>Пароль<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+                <label>Повтори пароль<input type="password" name="confirm" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+                <button class="button">Зарегистрироваться</button>
+                {% if error %}
+                    <p role="alert">{{error}}</p>
+                {% endif %}
+            </form>
+            <p class="auth-switch">Уже есть аккаунт? <a href="{{url_for('student.login')}}">Войти</a></p>
+        {% elif login %}
+            <form method="post">
+                <input type="hidden" name="csrf" value="{{session.student_csrf}}">
+                <label>Электронная почта<input type="email" name="email" required></label>
+                <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+                <button class="button">Войти</button>
+                {% if error %}
+                    <p role="alert">{{error}}</p>
+                {% endif %}
+            </form>
+            <p class="auth-switch">Нет аккаунта? <a href="{{url_for('student.register')}}">Зарегистрироваться</a></p>
+        {% else %}
+            <div class="account-head">
+                <p class="account-greeting">{% if name %}Привет, {{name}}!{% else %}Привет!{% endif %}</p>
+                <form class="logout-form" method="post" action="{{url_for('student.logout')}}">
+                    <input type="hidden" name="csrf" value="{{session.student_csrf}}">
+                    <button class="button">Выйти ↗</button>
+                </form>
+            </div>
+            {% for message in get_flashed_messages() %}
+                <p role="status">{{message}}</p>
+            {% endfor %}
+            <h2>Мои абонементы</h2>
+            <div class="plan-grid">
+                {% for title,total,left,status in plans %}
+                    <article class="plan">
+                        <h3>{{title|replace(' — ', ' ')}}</h3>
+                        <p>Осталось {{left}} из {{total}} занятий</p>
+                        <progress max="{{total}}" value="{{[0,total-left]|max}}">
+                        </progress>
+                        <p>{{{'pending':'Ожидает оплаты','active':'Активен','completed':'Завершён','expired':'Истёк','cancelled':'Отменён'}.get(status,status)}}</p>
+                    </article>
+                {% else %}
+                    <p>Абонементов пока нет.</p>
+                {% endfor %}
+            </div>
+            <h2 id="buy">Купить абонемент</h2>
+            <div class="plan-grid purchase-grid">
+                {% for id,title,price,count,days in catalog %}
+                    <article class="plan">
+                        <h3>{{title|replace(' — ', ' ')}}</h3>
+                        <strong class="plan-price">{{'{:,.0f}'.format(price).replace(',', ' ')}} ₽</strong>
+                        <p>{{count}} занятий · {{days}} дней</p>
+                        <form method="post" action="{{url_for('student.purchase')}}">
+                            <input type="hidden" name="csrf" value="{{session.student_csrf}}">
+                            <input type="hidden" name="plan" value="{{id}}">
+                            <label>Способ оплаты<select name="method"><option value="yookassa">Банковская карта</option><option value="cash">Наличные</option></select></label>
+                            <button class="button">Оформить</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+            <article class="plan single-plan account-single">
+                <h3>Разовое занятие</h3>
+                <strong class="plan-price">1 500 ₽</strong>
+                <p>Запишись на одно занятие без покупки абонемента</p>
+                <a class="button" href="{{url_for('contacts',kind='single')}}#application">Оставить заявку</a>
+            </article>
+            <h2 id="schedule">Расписание</h2>
+            <div class="plan-grid">
+                {% for date,time,format,status in lessons %}
+                    <article class="plan">
+                        <h3>{{date.strftime('%d.%m.%Y')}} · {{time.strftime('%H:%M')}}</h3>
+                        <p>{{'Онлайн' if format=='online' else 'Очно'}} · {{ {'scheduled':'Запланировано','completed':'Проведено','cancelled':'Отменено'}.get(status,status) }}</p>
+                    </article>
+                {% else %}
+                    <p>Занятий пока нет.</p>
+                {% endfor %}
+            </div>
+            <h2>Оплаты</h2>
+            {% for (pid,) in pending_online %}
+                <p><a href="{{url_for('student.payment_return',pid=pid)}}">Проверить оплату №{{pid}}</a></p>
+            {% endfor %}
+            {% for title,total,paid,debt in payments %}
+                <article class="plan">
+                    <h3>{{title|replace(' — ', ' ')}}</h3>
+                    <p>Стоимость: {{total|admin_value}} ₽ · Оплачено: {{paid|admin_value}} ₽ · Остаток: {{[debt,0]|max|admin_value}} ₽</p>
+                </article>
+            {% else %}
+                <p>Оплат пока нет.</p>
+            {% endfor %}
+            <h2 id="materials">Учебные материалы</h2>
+            <div class="plan-grid">
+                {% for title,category,description,mid,path in materials %}
+                    <article class="plan">
+                        <h3>{{title|replace(' — ', ' ')}}</h3>
+                        <p>{{description or ''}}</p>
+                        {% if path.startswith("private:") %}
+                            <a class="button" href="{{url_for('student.download',mid=mid)}}">Скачать</a>
+                        {% else %}
+                            <small>Файл пока не загружен</small>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <p>Материалов пока нет.</p>
+                {% endfor %}
+            </div>
+            <h2 id="review">Оставить отзыв</h2>
+            {% for message in get_flashed_messages() %}
+                <p role="status">{{message}}</p>
+            {% endfor %}
+            <form method="post" action="{{url_for('student.review')}}">
+                <input type="hidden" name="csrf" value="{{session.student_csrf}}">
+                <label>Оценка от 1 до 5<input type="number" min="1" max="5" name="rating" required></label>
+                <label>Отзыв<textarea name="content" required minlength="3" maxlength="2000"></textarea></label>
+                <button class="button">Отправить отзыв</button>
+            </form>
+        {% endif %}
+    </section>
+    <script defer src="{{url_for('static',filename='js/password-toggle.js')}}"></script>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/password-toggle.css')}}">
+{% endblock %}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Панель преподавателя</title>
+        <link rel="stylesheet" href="{{ url_for('static',filename='admin.css') }}">
+        <link rel="stylesheet" href="{{url_for('static',filename='css/password-toggle.css')}}">
+        <script defer src="{{url_for('static',filename='js/password-toggle.js')}}"></script>
+        <link rel="stylesheet" href="{{url_for('static',filename='css/controls.css')}}">
+        <script defer src="{{url_for('static',filename='js/controls.js')}}"></script>
+    </head>
+    <body>
+        {% if login %}
+            <main class="login">
+                <h1>Панель преподавателя</h1>
+                <form method="post">
+                    <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+                    <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+                    <button>Войти</button>
+                    {% if error %}
+                        <p role="alert">{{ error }}</p>
+                    {% endif %}
+                </form>
+                <a href="/">На сайт</a>
+            </main>
+        {% else %}
+            <aside>
+                <strong>Алина</strong>
+                <nav>
+                    <a href="{{ url_for('admin.dashboard') }}">Обзор</a>
+                    {% for key,item in sections.items() %}
+                        <a href="{{ url_for('admin.section',section=key) }}">{{ item[0] }}</a>
+                    {% endfor %}
+                </nav>
+                <form method="post" action="{{ url_for('admin.logout') }}">
+                    <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+                    <button>Выйти</button>
+                </form>
+            </aside>
+            <main>
+                <header class="top">
+                    <h1>{{ title }}</h1>
+                    <a href="/">Перейти на сайт ↗</a>
+                </header>
+                {% for message in get_flashed_messages() %}
+                    <p role="status">{{message}}</p>
+                {% endfor %}
+                {% include "admin_manage.html" %}
+                {% if stats %}
+                    <div class="stats">
+                        {% for label,value in stats %}
+                            <article>
+                                {{ label }}
+                                <strong>{{ value|admin_value }}</strong>
+                            </article>
+                        {% endfor %}
+                    </div>
+                    <h2>Ближайшие занятия</h2>
+                {% endif %}
+                <div class="table-filters" data-filters>
+                </div>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for h in headers %}
+                                    <th>{{ h }}</th>
+                                {% endfor %}
+                                {% if section=="students" %}
+                                    <th>Действия</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr>
+                                    {% for cell in row %}
+                                        <td>{{ cell|admin_value }}</td>
+                                    {% endfor %}
+                                    {% if section=="students" %}
+                                        <td>
+                                            <div class="actions">
+                                                <a href="{{url_for('admin.section',section='students',edit=row[0],sort=request.args.get('sort','asc'))}}" aria-label="Редактировать" title="Редактировать" class="icon-action">
+                                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                        <path d="M4 20l4-1 12-12-3-3L5 16z M14 7l3 3"/>
+                                                    </svg>
+                                                </a>
+                                                <form method="post" action="{{url_for('admin.manage',action='delete_student')}}" onsubmit="return confirm('Удалить ученика?')">
+                                                    <input type="hidden" name="csrf" value="{{session.admin_csrf}}">
+                                                    <input type="hidden" name="id" value="{{row[0]}}">
+                                                    <button class="danger icon-action" aria-label="Удалить" title="Удалить">
+                                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                            <path d="M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 10v7 M14 10v7"/>
+                                                        </svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="{{ headers|length }}">Нет записей</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <footer>
+                    Алина · Административная версия
+                </footer>
+            </main>
+        {% endif %}
+    </body>
+</html>
