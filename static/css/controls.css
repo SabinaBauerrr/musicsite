@@ -1,0 +1,177 @@
+.styled-select {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+}
+
+.styled-select>button {
+    width: 100%;
+    text-align: left;
+    background: #f3efe3;
+    color: #302b27;
+    border: 1px solid #b9959a;
+    border-radius: 6px;
+    padding: 12px;
+    min-height: 44px;
+    font: inherit;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.styled-select ul {
+    position: absolute;
+    z-index: 100;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow: auto;
+    background: #fffdf8;
+    border: 1px solid #b9959a;
+    border-radius: 6px;
+    padding: 4px;
+    margin: 2px 0;
+    list-style: none;
+    box-shadow: 0 5px 15px #302b2722;
+}
+
+.styled-select li button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #302b27;
+    font: inherit;
+    border: 0;
+    padding: 9px;
+    min-height: 0;
+    cursor: pointer;
+}
+
+.styled-select li button:hover,.styled-select li button:focus,.styled-select li button[aria-selected=true] {
+    background: #dab0b8;
+    color: #000;
+}
+
+.styled-select [hidden] {
+    display: none!important;
+}
+
+.native-select {
+    position: absolute!important;
+    width: 1px!important;
+    height: 1px!important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.table-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.table-filters label {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 130px;
+}
+
+.table-filters input {
+    margin: 0;
+}
+
+.icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 8px;
+    background: #dab0b8;
+    color: #302b27;
+    border-radius: 6px;
+}
+
+.manage .description-field {
+    grid-column: 1/-1;
+}
+
+.manage .description-field textarea {
+    height: 110px;
+}
+
+.manage input[type=file] {
+    height: auto;
+    white-space: normal;
+}
+
+.manage input[type=file]::file-selector-button {
+    background: #dab0b8;
+    color: #302b27;
+    border: 0;
+    padding: 8px;
+    border-radius: 5px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.file-name {
+    overflow-wrap: anywhere;
+}
+
+.manage button.upload-submit {
+    justify-self: start;
+}
+
+.lesson-offers {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 24px;
+    padding-block: 48px;
+}
+
+.lesson-offers article {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+}
+
+.lesson-offers .button {
+    justify-self: start;
+}
+
+@media(max-width:700px) {
+    .lesson-offers {
+        grid-template-columns: 1fr;
+    }
+}
+
+.manage .file-field {
+    min-width: 0;
+    grid-column: 1/-1;
+}
+
+.manage .file-name {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.manage button.upload-submit {
+    grid-column: 1/-1;
+    width: max-content;
+    height: 44px;
+    min-height: 44px;
+    line-height: 1;
+    padding: 0 24px;
+}
+
+.manage .description-field textarea {
+    min-height: 120px;
+}
+
